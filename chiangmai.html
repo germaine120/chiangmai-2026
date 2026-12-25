@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 清迈 · 清莱跨年行程</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="清迈行程" />
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2d6a4f;
+      --primary-light: #e8f3ee;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --border: #e5e7eb;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --font-scale: 1;
+    }
+
+    body.large-font {
+      --font-scale: 1.18;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 50px;
+      font-size: calc(15px * var(--font-scale));
+    }
+
+    /* 顶部栏 */
+    header {
+      background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
+      color: #fff;
+      padding: 16px 14px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(45, 106, 79, 0.2);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .header-title h1 {
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-title p {
+      font-size: calc(12px * var(--font-scale));
+      opacity: 0.9;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .font-toggle {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .font-toggle.active {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .status-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* 横向日期切换 Tabs */
+    .tabs-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .tabs-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 7px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 66px;
+    }
+
+    .tab-btn .t-day {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tab-btn .t-date {
+      display: block;
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 1px;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .tab-btn.today-dot::after {
+      content: "今天";
+      display: inline-block;
+      font-size: 9px;
+      background: #f59e0b;
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    /* 主体容器 */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* 快捷切换：行程 vs 住宿航班 vs 购物清单 */
+    .mode-switch {
+      display: flex;
+      background: #e9e6e0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: calc(13.5px * var(--font-scale));
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 当日摘要卡片 */
+    .day-summary {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+    }
+
+    .day-summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .day-summary h2 {
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .city-tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: calc(12px * var(--font-scale));
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .summary-meta {
+      margin-top: 8px;
+      font-size: calc(13.5px * var(--font-scale));
+      color: #374151;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-meta .highlight-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-light);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: calc(12.5px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 每日随身清单 */
+    .checklist-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(45, 106, 79, 0.15);
+    }
+
+    .checklist-title {
+      font-size: calc(13.5px * var(--font-scale));
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .checklist-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: calc(13px * var(--font-scale));
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .check-chip.done {
+      background: var(--primary-light);
+      border-color: #b7e4c7;
+      color: var(--primary);
+      text-decoration: line-through;
+    }
+
+    /* 时间轴卡片 */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-time {
+      display: inline-block;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 10px;
+      border-radius: 8px;
+    }
+
+    .thai-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .thai-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: calc(12.5px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .item-title {
+      font-size: calc(15.5px * var(--font-scale));
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: pre-line;
+    }
+
+    .item-food {
+      margin-top: 8px;
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: calc(13.5px * var(--font-scale));
+      color: #78350f;
+      white-space: pre-line;
+    }
+
+    .item-food strong {
+      color: #92400e;
+    }
+
+    /* 住宿与航班卡片 */
+    .section-title {
+      font-size: calc(15.5px * var(--font-scale));
+      font-weight: 700;
+      margin: 8px 0 10px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .info-card h3 {
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-badge {
+      font-size: 11px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .info-line {
+      font-size: calc(14px * var(--font-scale));
+      color: #374151;
+      margin-top: 4px;
+    }
+
+    .info-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .action-btn.primary {
+      background: var(--primary-light);
+      border-color: #b7e4c7;
+      color: var(--primary);
+    }
+
+    /* 购物清单 */
+    .shop-input-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 8px;
+    }
+
+    .shop-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: calc(14.5px * var(--font-scale));
+      outline: none;
+      background: #f9fafb;
+    }
+    .shop-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .shop-add-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .shop-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: calc(13px * var(--font-scale));
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .shop-clear-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: calc(12.5px * var(--font-scale));
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shop-item {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .shop-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .shop-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: #fff;
+      background: #fff;
+    }
+
+    .shop-item.done .shop-checkbox {
+      background: var(--primary);
+    }
+
+    .shop-text {
+      font-size: calc(15px * var(--font-scale));
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .shop-item.done .shop-text {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .shop-del-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 18px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .empty-tip {
+      text-align: center;
+      color: var(--muted);
+      font-size: calc(14px * var(--font-scale));
+      padding: 28px 12px;
+      background: var(--card);
+      border-radius: var(--radius);
+    }
+
+    /* 全屏泰文地址弹窗 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.72);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-label {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .modal-zh {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .modal-thai-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px 14px;
+      margin-bottom: 14px;
+    }
+
+    .modal-thai {
+      font-size: 26px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .modal-en {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .modal-btn.copy {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .modal-btn.close {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast 提示 */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(31, 41, 55, 0.92);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 120;
+    }
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="header-title">
+        <h1>2026 清迈 · 清莱跨年行程</h1>
+        <p>12.26 – 01.02 · 8天7晚</p>
+      </div>
+      <div class="header-actions">
+        <button class="font-toggle" id="fontBtn" onclick="toggleFont()">A+</button>
+        <div class="status-badge" id="todayBadge">默认 Day 1</div>
+      </div>
+    </div>
+    <div class="tabs-wrap" id="tabs"></div>
+  </header>
+
+  <main>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnItinerary" onclick="switchMode('itinerary')">📅 每日行程</button>
+      <button class="mode-btn" id="btnLogistics" onclick="switchMode('logistics')">🏨 住宿航班</button>
+      <button class="mode-btn" id="btnShopping" onclick="switchMode('shopping')">🛍 购物清单</button>
+    </div>
+
+    <!-- 每日行程视图 -->
+    <div id="viewItinerary">
+      <div class="day-summary" id="daySummary"></div>
+      <div class="checklist-card hidden" id="checklistCard"></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <!-- 住宿与航班视图 -->
+    <div id="viewLogistics" class="hidden">
+      <div class="section-title">✈️ 往返航班</div>
+      <div id="flightsList"></div>
+
+      <div class="section-title" style="margin-top:18px;">🏨 住宿酒店（点击可放大泰文给司机看）</div>
+      <div id="hotelsList"></div>
+
+      <div class="section-title" style="margin-top:18px;">🚌 大巴票号汇总</div>
+      <div class="info-card">
+        <div class="info-line"><strong>去程（12-29 周二 11:00–14:45）</strong></div>
+        <div class="info-line">Arcade 3 站 → 清莱巴士 1 站</div>
+        <div class="info-actions">
+          <button class="copy-pill" onclick="copyText('DDXJAU DDXJAT')">📋 票号: 2B(DDXJAU) / 2A(DDXJAT)</button>
+          <button class="thai-btn" onclick="openThaiModal('Arcade 3')">🚕 车站泰文</button>
+        </div>
+        <hr style="border:none;border-top:1px solid #eee;margin:12px 0;">
+        <div class="info-line"><strong>返程（12-30 周三 14:30–17:50）</strong></div>
+        <div class="info-line">清莱巴士 1 站 → Arcade 3 站</div>
+        <div class="info-actions">
+          <button class="copy-pill" onclick="copyText('DDXJAS DDXJAR')">📋 票号: 4B(DDXJAS) / 4C(DDXJAR)</button>
+          <button class="thai-btn" onclick="openThaiModal('Chiang Rai Bus 1')">🚕 车站泰文</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 购物清单视图 -->
+    <div id="viewShopping" class="hidden">
+      <div class="shop-input-card">
+        <input type="text" id="shopInput" class="shop-input" placeholder="输入想买的东西（如：泰式奶茶粉、青草膏）" onkeydown="if(event.key==='Enter') addShopItem()" />
+        <button class="shop-add-btn" onclick="addShopItem()">添加</button>
+      </div>
+      <div class="shop-stats">
+        <span id="shopStatsText">共 0 项 · 已买 0 项</span>
+        <button class="shop-clear-btn" onclick="clearDoneShopItems()">清理已买</button>
+      </div>
+      <div class="shop-list" id="shopList"></div>
+    </div>
+  </main>
+
+  <!-- 泰文地址全屏弹窗 -->
+  <div class="modal-overlay hidden" id="thaiModal" onclick="if(event.target===this) closeThaiModal()">
+    <div class="modal-card">
+      <div class="modal-label">给司机看 / Show to Driver</div>
+      <div class="modal-zh" id="modalZh"></div>
+      <div class="modal-thai-box">
+        <div class="modal-thai" id="modalThai"></div>
+        <div class="modal-en" id="modalEn"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn copy" id="modalCopyBtn">📋 复制泰文</button>
+        <button class="modal-btn close" onclick="closeThaiModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">已复制</div>
+
+  <script>
+    // 常用地点泰文对照表（点击即可全屏放大给司机看）
+    const thaiPlaces = {
+      "CNX Airport": { zh: "清迈国际机场", th: "ท่าอากาศยานเชียงใหม่", en: "Chiang Mai International Airport" },
+      "Once upon a Time": { zh: "Once upon a Time 酒店", th: "วันซ์ อะพอน อะ ไทม์ เชียงใหม่", en: "Samlarn Rd Soi 6, Old City" },
+      "Bodhi Serene": { zh: "Bodhi Serene 酒店（朋友住处）", th: "โรงแรมโพธิ์ ซีรีน เชียงใหม่ (110 ถนนราชภาคินัย ต.พระสิงห์ อ.เมืองเชียงใหม่)", en: "110 Ratchapakhinai Rd, Old City, Chiang Mai" },
+      "Le Patta Resort": { zh: "清莱 Le Patta Resort 酒店", th: "โรงแรมเลอ พัทธา รีสอร์ท เชียงราย", en: "610 Phahonyothin Rd, Chiang Rai" },
+      "Wannamas": { zh: "Wannamas 酒店", th: "วรรณมาศ บูทีค เชียงใหม่", en: "9/2 Samlarn Rd Soi 1, Old City" },
+      "Saturday Night Market": { zh: "周六夜市（瓦莱路）", th: "ถนนคนเดินวัวลาย (ตลาดนัดวันเสาร์)", en: "Wua Lai Road Walking Street" },
+      "JJ Market": { zh: "JJ Market（真心市集）", th: "จริงใจมาร์เก็ต เชียงใหม่", en: "Jing Jai Market Chiang Mai" },
+      "Coconut Market": { zh: "椰林市集", th: "ตลาดมะพร้าว เชียงใหม่", en: "Coconut Market Chiang Mai" },
+      "Sticky Waterfall": { zh: "黏黏瀑布", th: "น้ำตกบัวตอง (น้ำตกเจ็ดสี)", en: "Bua Tong Sticky Waterfalls" },
+      "Fleur Cafe": { zh: "Fleur Cafe & Eatery", th: "เฟลอร์ คาเฟ่ แอนด์ อีทเทอรี่ แม่ริม", en: "Mae Rim, Chiang Mai" },
+      "Tha Phae Gate": { zh: "塔佩门（周日夜市东口）", th: "ประตูท่าแพ", en: "Tha Phae Gate" },
+      "Wat Chiang Man": { zh: "清曼寺", th: "วัดเชียงมั่น", en: "Wat Chiang Man" },
+      "Arcade 3": { zh: "清迈 Arcade 3 长途汽车站", th: "สถานีขนส่งอาเขต 3 เชียงใหม่", en: "Chiang Mai Bus Terminal 3 (Arcade)" },
+      "Chiang Rai Bus 1": { zh: "清莱巴士 1 站", th: "สถานีขนส่งผู้โดยสารจังหวัดเชียงราย แห่งที่ 1", en: "Chiang Rai Bus Terminal 1" },
+      "Blue Temple": { zh: "清莱蓝庙", th: "วัดร่องเสือเต้น (วัดสีน้ำเงิน)", en: "Wat Rong Suea Ten (Blue Temple)" },
+      "Chiang Rai Night Bazaar": { zh: "清莱夜市", th: "เชียงรายไนท์บาซาร์", en: "Chiang Rai Night Bazaar" },
+      "Chiang Rai Clock Tower": { zh: "清莱钟楼", th: "หอนาฬิกาเชียงราย", en: "Chiang Rai Clock Tower" },
+      "White Temple": { zh: "清莱白庙", th: "วัดร่องขุ่น", en: "Wat Rong Khun (White Temple)" },
+      "Women's Prison Spa": { zh: "女子监狱按摩总店", th: "ศูนย์ฝึกวิชาชีพหญิงต้องขังเชียงใหม่", en: "Women's Correctional Institution Vocational Training Center" },
+      "Lila Thai Massage": { zh: "Lila Thai Massage（同源可预约）", th: "ลีลาไทยมาสสาจ", en: "Lila Thai Massage Chiang Mai" },
+      "Wat Umong": { zh: "乌蒙寺（森林隧道寺庙）", th: "วัดอุโมงค์", en: "Wat Umong Suan Phutthatham" },
+      "Baan Kang Wat": { zh: "Baan Kang Wat 艺术村", th: "บ้านข้างวัด", en: "Baan Kang Wat Art Village" },
+      "One Nimman": { zh: "One Nimman 宁曼一号", th: "วัน นิมมาน", en: "One Nimman" },
+      "MAYA Mall": { zh: "MAYA 购物中心", th: "เมญ่า ไลฟ์สไตล์ ช้อปปิ้ง เซ็นเตอร์", en: "MAYA Lifestyle Shopping Center" },
+      "CMU Ang Kaew": { zh: "清迈大学静心湖", th: "อ่างแก้ว มหาวิทยาลัยเชียงใหม่", en: "Ang Kaew Reservoir (CMU)" },
+      "Tong Tem Toh": { zh: "Tong Tem Toh 泰北菜", th: "ต๋องเต็มโต๊ะ นิมมาน", en: "Tong Tem Toh (Nimman Soi 13)" },
+      "Wat Phra Singh": { zh: "帕辛寺", th: "วัดพระสิงห์วรมหาวิหาร", en: "Wat Phra Singh" },
+      "Wat Chedi Luang": { zh: "契迪龙寺 / 盼道寺", th: "วัดเจดีย์หลวงวรวิหาร", en: "Wat Chedi Luang" },
+      "Big C Extra": { zh: "Big C Extra（清迈 2 店）", th: "บิ๊กซี เอ็กซ์ตร้า เชียงใหม่ 2", en: "Big C Extra Chiang Mai 2" }
+    };
+
+    const itineraryData = [
+      {
+        day: 1,
+        date: "2026-12-26",
+        shortDate: "12/26",
+        weekday: "周六",
+        city: "上海 → 清迈",
+        hotel: "Once upon a Time（大床房 含早）",
+        hotelKey: "Once upon a Time",
+        note: "航班 16:15–20:15 抵达清迈国际机场，过关取行李约 45–60 分钟",
+        tickets: [],
+        checklist: ["护照 & 签证/入境单", "酒店订单截图", "少量泰铢现金", "充电宝 & 转换插头"],
+        items: [
+          {
+            time: "16:15–20:15",
+            title: "浦机T2 → 清迈国际机场，打车回酒店办理入住",
+            food: "",
+            places: ["CNX Airport", "Once upon a Time"]
+          },
+          {
+            time: "21:15 前后",
+            title: "21:15 前到：步行去周六夜市（瓦莱路）逛前半段\n21:30 后到：放弃周六夜市，直接休息",
+            food: "备选晚餐：清迈门夜市小吃 / 7-11（Poppy's Kitchen 22:00 关门易截单；Pakorn's Kitchen 周六公休）",
+            places: ["Saturday Night Market"]
+          }
+        ]
+      },
+      {
+        day: 2,
+        date: "2026-12-27",
+        shortDate: "12/27",
+        weekday: "周日",
+        city: "清迈（北郊包车）",
+        hotel: "Once upon a Time（大床房 含早）",
+        hotelKey: "Once upon a Time",
+        note: "10小时包车 (08:30–18:30)，含市区(JJ/椰林)+北郊黏黏瀑布+湄林方向(Fleur Cafe)。",
+        tickets: [],
+        checklist: ["速干毛巾", "换洗衣物 & 内衣", "拖鞋", "防水袋", "10–20铢零钱"],
+        items: [
+          { time: "08:30", title: "司机到酒店接人，直接出发（可顺路去朋友住处 Bodhi Serene 接人）", food: "", places: ["Once upon a Time", "Bodhi Serene"] },
+          { time: "08:45–10:30", title: "JJ Market（真心市集）逛吃", food: "顺便解决早午餐", places: ["JJ Market"] },
+          { time: "10:45–11:45", title: "椰林市集（Coconut Market）拍照", food: "吃椰子冰激凌", places: ["Coconut Market"] },
+          { time: "11:45–12:45", title: "前往北郊黏黏瀑布（车上休息）", food: "", places: ["Sticky Waterfall"] },
+          { time: "12:45–14:45", title: "玩黏黏瀑布 + 冲凉换衣", food: "", places: ["Sticky Waterfall"] },
+          { time: "15:30–16:45", title: "返程顺路停靠 Fleur Cafe & Eatery", food: "下午茶、拍照歇脚", places: ["Fleur Cafe"] },
+          { time: "17:30 左右", title: "返回古城，逛周日夜市（顺路打卡东头的塔佩门拍照）", food: "晚餐：周日夜市小吃", places: ["Tha Phae Gate"] }
+        ]
+      },
+      {
+        day: 3,
+        date: "2026-12-28",
+        shortDate: "12/28",
+        weekday: "周一",
+        city: "茵他侬山",
+        hotel: "Once upon a Time（大床房 含早）",
+        hotelKey: "Once upon a Time",
+        note: "山顶早晨温差大（约 5–10°C），务必带防风外套/轻羽绒、长裤与运动鞋。",
+        tickets: [],
+        checklist: ["防风外套/轻羽绒", "长裤", "运动鞋", "晕车药（山路）"],
+        items: [
+          {
+            time: "全天",
+            title: "茵他侬国家公园一日团",
+            food: "早/午餐：随团安排\n晚餐：回古城吃 Pakorn's Kitchen 或 Poppy's Kitchen",
+            places: []
+          }
+        ]
+      },
+      {
+        day: 4,
+        date: "2026-12-29",
+        shortDate: "12/29",
+        weekday: "周二",
+        city: "清迈 → 清莱",
+        hotel: "le patta resort（双床房 含早）",
+        hotelKey: "Le Patta Resort",
+        note: "大巴冷气足，外套随身带上车。清莱钟楼灯光秀每晚 19:00 / 20:00 / 21:00。",
+        tickets: [{ label: "去程大巴 2B / 2A", code: "DDXJAU DDXJAT" }],
+        checklist: ["外套随身上车（防冷气）", "大巴票号截图", "大件行李寄存 Wannamas", "颈枕/耳机"],
+        items: [
+          {
+            time: "上午",
+            title: "退房（大件行李先寄存至 Wannamas）→ 古城北侧慢逛（时间富余可顺路看清曼寺）",
+            food: "早餐/咖啡：GRAPH Cafe 古城总店（09:00 开）带咖啡上车",
+            places: ["Wannamas", "Wat Chiang Man"]
+          },
+          { time: "11:00–14:45", title: "大巴：Arcade 3 站 → 清莱巴士 1 站", food: "", places: ["Arcade 3", "Chiang Rai Bus 1"] },
+          { time: "下午", title: "打车前往清莱蓝庙", food: "", places: ["Blue Temple"] },
+          { time: "晚上", title: "清莱夜市 + 清莱钟楼灯光秀", food: "晚餐：清莱夜市", places: ["Chiang Rai Night Bazaar", "Chiang Rai Clock Tower"] }
+        ]
+      },
+      {
+        day: 5,
+        date: "2026-12-30",
+        shortDate: "12/30",
+        weekday: "周三",
+        city: "清莱 → 清迈",
+        hotel: "Wannamas（大床房 含早）",
+        hotelKey: "Wannamas",
+        note: "返程前先在清莱站核验大巴票。晚上记得去女子监狱按摩总店门口看 12/31 及 1/1 营业公告。",
+        tickets: [{ label: "返程大巴 4B / 4C", code: "DDXJAS DDXJAR" }],
+        checklist: ["外套随身上车", "核验返程大巴票", "晚间确认按摩公告"],
+        items: [
+          { time: "上午", title: "退房寄存行李，打车去白庙", food: "", places: ["White Temple"] },
+          { time: "14:30–17:50", title: "大巴：清莱巴士 1 站 → Arcade 3 站", food: "", places: ["Chiang Rai Bus 1", "Arcade 3"] },
+          {
+            time: "晚上",
+            title: "入住 Wannamas；\n【新增】饭后散步去女子监狱按摩总店（三王纪念碑斜对面，步行约 10–12 分钟）看门口公告，确认 12/31 及 1/1 是否营业",
+            food: "晚餐：帕辛寺旁的 Poppy's Kitchen",
+            places: ["Wannamas", "Women's Prison Spa"]
+          }
+        ]
+      },
+      {
+        day: 6,
+        date: "2026-12-31",
+        shortDate: "12/31",
+        weekday: "周四·跨年",
+        city: "清迈（宁曼路）",
+        hotel: "Wannamas（大床房 含早）",
+        hotelKey: "Wannamas",
+        note: "若按摩时间顺延，乌蒙寺与艺术村整体往后顺延半小时即可。跨年夜宁曼路易堵车。",
+        tickets: [],
+        checklist: ["防蚊液（晚上露天吃饭）", "轻便薄外套", "手机满电/充电宝"],
+        items: [
+          {
+            time: "08:30",
+            title: "【新增】女子监狱按摩领号（仅限当天现场预约）",
+            food: "早咖啡：领号前后喝 Akha Ama Phrasingh",
+            places: ["Women's Prison Spa"]
+          },
+          {
+            time: "09:00–10:00",
+            title: "尽量约上午第一批按完（约 1 小时）；若 12/31 闭馆或排不到，转战同源可预约的 Lila Thai Massage",
+            food: "",
+            places: ["Lila Thai Massage"]
+          },
+          { time: "10:30–11:30", title: "乌蒙寺（森林隧道寺庙）", food: "", places: ["Wat Umong"] },
+          {
+            time: "11:35–13:30",
+            title: "Baan Kang Wat 艺术村集市（距乌蒙寺 5 分钟车程）",
+            food: "艺术村内：GRAPH (Baankangwat)\n午餐：艺术村简餐，或宁曼路烤山尼曼 / Lemon Tree",
+            places: ["Baan Kang Wat"]
+          },
+          {
+            time: "13:45–16:30",
+            title: "宁曼路 & One Nimman 逛街避暑 → 顺路逛斜对面的 MAYA 购物中心（负一楼 Rimping 超市可买精品伴手礼）",
+            food: "下午茶：Roast8ry Coffee Lab 或 Tea of us 奶茶",
+            places: ["One Nimman", "MAYA Mall"]
+          },
+          { time: "16:45–17:45", title: "清迈大学静心湖看夕阳", food: "", places: ["CMU Ang Kaew"] },
+          {
+            time: "晚上",
+            title: "One Nimman 或长康路跨年",
+            food: "晚餐（首选）：Tong Tem Toh 泰北菜（13 巷总店 08:00–23:00 / 17 巷分店 11:00–24:00；跨年夜建议 17:30–18:00 前到店拿号，带防蚊液、点菜备注少辣）\n备选小酌：长康路 THE A TER 或 san 三（或留在 One Nimman）",
+            places: ["Tong Tem Toh", "One Nimman"]
+          }
+        ]
+      },
+      {
+        day: 7,
+        date: "2027-01-01",
+        shortDate: "01/01",
+        weekday: "周五·元旦",
+        city: "清迈古城",
+        hotel: "Wannamas（大床房 含早）",
+        hotelKey: "Wannamas",
+        note: "元旦小店可能临时公休，出门前在 Google Maps 再确认一眼；Big C 液体/酱料记得全部托运。",
+        tickets: [],
+        checklist: ["确认餐厅元旦是否营业", "折叠购物袋（Big C）", "液体/酱料整理进托运箱"],
+        items: [
+          {
+            time: "上午",
+            title: "古城北门—帕辛寺一带慢逛，顺路补齐契迪龙寺 + 紧隔壁的盼道寺",
+            food: "早午餐/早餐（灵活安排）：Shu Homemade（09:30 开，无线上预约，建议 09:15–09:30 到店赶早避开等位，元旦提前确认营业）\n午餐（二选一，可视早午餐时间顺延）：Khao Soi Khun Yai（奶奶咖哩面）或 美赛咖哩面（建议 11:30–12:00 前到店，卖完即止）\n备选：Rote Yiam Beef Noodle（荣益牛肉面 / 邓丽君牛肉面，长康路，元旦前往建议提前确认营业时间）",
+            places: ["Wat Phra Singh", "Wat Chedi Luang"]
+          },
+          {
+            time: "下午",
+            title: "宁曼路补漏或安排泰式 SPA（女子监狱元旦大概率公休，若前一天未按成可约 Lila Thai Massage）→ 傍晚打车去 Big C Extra（清迈 2 店）大采购伴手礼，回酒店打包",
+            food: "下午咖啡：Sonday 或 GRAPH Cafe 古城总店（若 Day 4 未去）",
+            places: ["Lila Thai Massage", "Big C Extra"]
+          }
+        ]
+      },
+      {
+        day: 8,
+        date: "2027-01-02",
+        shortDate: "01/02",
+        weekday: "周六",
+        city: "清迈 → 上海",
+        hotel: "返回上海",
+        hotelKey: "",
+        note: "建议 07:00 出发去机场（如办理退税预留更多时间，先在大厅盖章再托运）。",
+        tickets: [],
+        checklist: ["护照 & 退税单", "检查酒店抽屉/充电器", "液体已全部托运"],
+        items: [
+          {
+            time: "09:30–14:45",
+            title: "清迈国际机场 → 浦机T2",
+            food: "酒店早餐或机场简餐",
+            places: ["CNX Airport"]
+          }
+        ]
+      }
+    ];
+
+    const flightsData = [
+      { label: "去程 · Day 1", date: "2026-12-26（周六）", time: "16:15 – 20:15", route: "浦机T2 → 清迈国际机场", code: "9C8511（请核对订单）" },
+      { label: "返程 · Day 8", date: "2027-01-02（周六）", time: "09:30 – 14:45", route: "清迈国际机场 → 浦机T2", code: "9C8512（请核对订单）" }
+    ];
+
+    const hotelsData = [
+      { name: "Once upon a Time", key: "Once upon a Time", dates: "12.26 – 12.29（3晚）", room: "大床房 · 含早", city: "清迈", addr: "清迈古城 Samlarn Road Soi 6", mapQuery: "Once upon a Time Chiang Mai" },
+      { name: "le patta resort", key: "Le Patta Resort", dates: "12.29 – 12.30（1晚）", room: "双床房 · 含早", city: "清莱", addr: "610 Phahonyothin Rd, T. Wiang, A. Muang, Chiang Rai（请核对订单）", mapQuery: "Le Patta Resort Chiang Rai" },
+      { name: "Wannamas", key: "Wannamas", dates: "12.30 – 01.02（3晚）", room: "大床房 · 含早", city: "清迈", addr: "9/2 Samlarn Rd Soi 1, Phra Sing, Mueang Chiang Mai（请核对订单）", mapQuery: "Wannamas Chiang Mai" }
+    ];
+
+    let activeDay = 1;
+    let todayDay = null;
+
+    // 读取/保存随身清单勾选状态
+    const CHECK_STORAGE_KEY = "cm2026_checklists_v1";
+    let checklistState = JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || "{}");
+
+    // 读取/保存购物清单
+    const SHOP_STORAGE_KEY = "cm2026_shopping_v1";
+    let shoppingItems = JSON.parse(localStorage.getItem(SHOP_STORAGE_KEY) || "[]");
+
+    // 读取/保存大字模式
+    const FONT_STORAGE_KEY = "cm2026_large_font_v1";
+    if (localStorage.getItem(FONT_STORAGE_KEY) === "1") {
+      document.body.classList.add("large-font");
+      document.getElementById("fontBtn").classList.add("active");
+    }
+
+    function toggleFont() {
+      const isLarge = document.body.classList.toggle("large-font");
+      document.getElementById("fontBtn").classList.toggle("active", isLarge);
+      localStorage.setItem(FONT_STORAGE_KEY, isLarge ? "1" : "0");
+    }
+
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function initDefaultDay() {
+      const todayStr = getLocalTodayStr();
+      const matched = itineraryData.find(item => item.date === todayStr);
+      const badge = document.getElementById("todayBadge");
+      if (matched) {
+        activeDay = matched.day;
+        todayDay = matched.day;
+        badge.textContent = `今天 · Day ${matched.day}`;
+      } else {
+        activeDay = 1;
+        todayDay = null;
+        badge.textContent = "默认 Day 1";
+      }
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("tabs");
+      container.innerHTML = "";
+      itineraryData.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (item.day === activeDay ? " active" : "") + (item.day === todayDay ? " today-dot" : "");
+        btn.innerHTML = `<span class="t-day">Day ${item.day}</span><span class="t-date">${item.shortDate}</span>`;
+        btn.onclick = () => {
+          activeDay = item.day;
+          switchMode("itinerary");
+          renderTabs();
+          renderDay();
+          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        };
+        container.appendChild(btn);
+      });
+      setTimeout(() => {
+        const activeBtn = container.querySelector(".tab-btn.active");
+        if (activeBtn) {
+          activeBtn.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        }
+      }, 50);
+    }
+
+    function toggleCheck(day, idx) {
+      const k = `d${day}_${idx}`;
+      checklistState[k] = !checklistState[k];
+      localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(checklistState));
+      renderDayChecklist(day);
+    }
+
+    function renderDayChecklist(day) {
+      const d = itineraryData.find(item => item.day === day);
+      const card = document.getElementById("checklistCard");
+      if (!d || !d.checklist || d.checklist.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      const doneCount = d.checklist.filter((_, idx) => checklistState[`d${day}_${idx}`]).length;
+      card.innerHTML = `
+        <div class="checklist-title">
+          <span>🎒 今日随身清单</span>
+          <span style="font-size:12px;color:#6b7280;font-weight:500;">已完成 ${doneCount}/${d.checklist.length}</span>
+        </div>
+        <div class="checklist-items">
+          ${d.checklist.map((text, idx) => {
+            const done = !!checklistState[`d${day}_${idx}`];
+            return `<div class="check-chip ${done ? "done" : ""}" onclick="toggleCheck(${day}, ${idx})">${done ? "✓" : "○"} ${text}</div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderDay() {
+      const d = itineraryData.find(item => item.day === activeDay);
+      if (!d) return;
+
+      const ticketHtml = d.tickets.map(t =>
+        `<button class="copy-pill" onclick="copyText('${t.code}')">📋 ${t.label}: ${t.code}</button>`
+      ).join("");
+
+      const hotelThaiBtn = d.hotelKey
+        ? `<button class="thai-btn" style="padding:2px 8px;font-size:12px;" onclick="openThaiModal('${d.hotelKey}')">🚕 给司机看</button>`
+        : "";
+
+      document.getElementById("daySummary").innerHTML = `
+        <div class="day-summary-top">
+          <h2>Day ${d.day} · ${d.shortDate}（${d.weekday}）</h2>
+          <span class="city-tag">${d.city}</span>
+        </div>
+        <div class="summary-meta">
+          <div class="highlight-row"><span>🏨 <strong>住宿：</strong>${d.hotel}</span>${hotelThaiBtn}</div>
+          ${d.note ? `<div>💡 <strong>提示：</strong>${d.note}</div>` : ""}
+          ${ticketHtml ? `<div class="highlight-row" style="margin-top:2px;">${ticketHtml}</div>` : ""}
+        </div>
+      `;
+
+      renderDayChecklist(d.day);
+
+      const tl = document.getElementById("timeline");
+      tl.innerHTML = d.items.map(it => {
+        const placeBtns = (it.places || [])
+          .filter(k => thaiPlaces[k])
+          .map(k => `<button class="thai-btn" onclick="openThaiModal('${k}')">🚕 ${thaiPlaces[k].zh}（泰文）</button>`)
+          .join("");
+        return `
+          <div class="item-card">
+            <div class="item-header">
+              <div class="item-time">${it.time}</div>
+            </div>
+            <div class="item-title">${it.title}</div>
+            ${it.food ? `<div class="item-food"><strong>🍽 餐饮/咖啡：</strong>
+${it.food}</div>` : ""}
+            ${placeBtns ? `<div class="thai-btn-row">${placeBtns}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLogistics() {
+      document.getElementById("flightsList").innerHTML = flightsData.map(f => `
+        <div class="info-card">
+          <h3><span>${f.route}</span><span class="info-badge">${f.label}</span></h3>
+          <div class="info-line">📅 ${f.date} · ${f.time}</div>
+          <div class="info-line">✈️ 航班号：<strong>${f.code}</strong></div>
+        </div>
+      `).join("");
+
+      document.getElementById("hotelsList").innerHTML = hotelsData.map(h => `
+        <div class="info-card">
+          <h3><span>${h.name}</span><span class="info-badge">${h.city}</span></h3>
+          <div class="info-line">📅 ${h.dates} · ${h.room}</div>
+          <div class="info-line">📍 ${h.addr}</div>
+          <div class="info-actions">
+            <button class="thai-btn" onclick="openThaiModal('${h.key}')">🚕 泰文给司机看</button>
+            <button class="action-btn" onclick="copyText('${h.addr.replace(/'/g, "\\'")}')">📋 复制地址</button>
+            <a class="action-btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.mapQuery)}">🗺 地图</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* 购物清单逻辑 */
+    function saveShopItems() {
+      localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(shoppingItems));
+    }
+
+    function addShopItem() {
+      const input = document.getElementById("shopInput");
+      const text = input.value.trim();
+      if (!text) return;
+      shoppingItems.unshift({ id: Date.now(), text, done: false });
+      input.value = "";
+      saveShopItems();
+      renderShopping();
+      showToast("已加入购物清单");
+    }
+
+    function toggleShopItem(id) {
+      const it = shoppingItems.find(x => x.id === id);
+      if (it) {
+        it.done = !it.done;
+        saveShopItems();
+        renderShopping();
+      }
+    }
+
+    function deleteShopItem(id) {
+      shoppingItems = shoppingItems.filter(x => x.id !== id);
+      saveShopItems();
+      renderShopping();
+    }
+
+    function clearDoneShopItems() {
+      const before = shoppingItems.length;
+      shoppingItems = shoppingItems.filter(x => !x.done);
+      if (shoppingItems.length < before) {
+        saveShopItems();
+        renderShopping();
+        showToast("已清理勾选项目");
+      }
+    }
+
+    function renderShopping() {
+      const list = document.getElementById("shopList");
+      const doneCount = shoppingItems.filter(x => x.done).length;
+      document.getElementById("shopStatsText").textContent = `共 ${shoppingItems.length} 项 · 已买 ${doneCount} 项`;
+      if (shoppingItems.length === 0) {
+        list.innerHTML = `<div class="empty-tip">还没有要买的东西～<br/>在上方输入（如：手标茶、青草膏、果干）即可记录，买完点一下画 √</div>`;
+        return;
+      }
+      list.innerHTML = shoppingItems.map(it => `
+        <div class="shop-item ${it.done ? "done" : ""}">
+          <div class="shop-item-left" onclick="toggleShopItem(${it.id})">
+            <div class="shop-checkbox">${it.done ? "✓" : ""}</div>
+            <div class="shop-text">${it.text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+          </div>
+          <button class="shop-del-btn" onclick="deleteShopItem(${it.id})" title="删除">×</button>
+        </div>
+      `).join("");
+    }
+
+    /* 泰文全屏弹窗 */
+    function openThaiModal(key) {
+      const p = thaiPlaces[key];
+      if (!p) return;
+      document.getElementById("modalZh").textContent = p.zh;
+      document.getElementById("modalThai").textContent = p.th;
+      document.getElementById("modalEn").textContent = p.en;
+      document.getElementById("modalCopyBtn").onclick = () => copyText(p.th);
+      document.getElementById("thaiModal").classList.remove("hidden");
+    }
+
+    function closeThaiModal() {
+      document.getElementById("thaiModal").classList.add("hidden");
+    }
+
+    function switchMode(mode) {
+      document.getElementById("btnItinerary").classList.toggle("active", mode === "itinerary");
+      document.getElementById("btnLogistics").classList.toggle("active", mode === "logistics");
+      document.getElementById("btnShopping").classList.toggle("active", mode === "shopping");
+      document.getElementById("viewItinerary").classList.toggle("hidden", mode !== "itinerary");
+      document.getElementById("viewLogistics").classList.toggle("hidden", mode !== "logistics");
+      document.getElementById("viewShopping").classList.toggle("hidden", mode !== "shopping");
+      if (mode === "shopping") renderShopping();
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast("已复制"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("已复制");
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    initDefaultDay();
+    renderTabs();
+    renderDay();
+    renderLogistics();
+    renderShopping();
+  </script>
+</body>
+</html>
