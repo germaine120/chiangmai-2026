@@ -593,6 +593,105 @@
       border-radius: var(--radius);
     }
 
+    /* 购物清单照片上传与缩略图 */
+    .shop-input-card {
+      flex-direction: column;
+    }
+    .shop-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .shop-photo-btn {
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .shop-photo-btn.has-photo {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .shop-preview-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      margin-top: 2px;
+    }
+    .shop-preview-img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .shop-preview-tip {
+      font-size: calc(12.5px * var(--font-scale));
+      color: var(--muted);
+      flex: 1;
+    }
+    .shop-preview-clear {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .shop-thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: zoom-in;
+    }
+    .shop-item-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .img-modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.18s ease-out;
+    }
+    .img-modal-full {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 12px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .img-modal-caption {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 10px;
+      word-break: break-word;
+    }
+
     /* 全屏泰文地址弹窗 */
     .modal-overlay {
       position: fixed;
@@ -772,8 +871,17 @@
     <!-- 购物清单视图 -->
     <div id="viewShopping" class="hidden">
       <div class="shop-input-card">
-        <input type="text" id="shopInput" class="shop-input" placeholder="输入想买的东西（如：泰式奶茶粉、青草膏）" onkeydown="if(event.key==='Enter') addShopItem()" />
-        <button class="shop-add-btn" onclick="addShopItem()">添加</button>
+        <div class="shop-input-row">
+          <input type="file" id="shopPhotoInput" accept="image/*" class="hidden" onchange="handleShopPhoto(event)" />
+          <label for="shopPhotoInput" class="shop-photo-btn" id="shopPhotoLabel" title="上传参考照片">📷</label>
+          <input type="text" id="shopInput" class="shop-input" placeholder="输入想买的东西（如：泰式奶茶粉、青草膏）" onkeydown="if(event.key==='Enter') addShopItem()" />
+          <button class="shop-add-btn" onclick="addShopItem()">添加</button>
+        </div>
+        <div class="shop-preview-bar hidden" id="shopPreviewBar">
+          <img id="shopPreviewImg" class="shop-preview-img" src="" alt="预览" />
+          <span class="shop-preview-tip">已选照片（会自动压缩存入本机）</span>
+          <button class="shop-preview-clear" onclick="clearPendingPhoto()">移除</button>
+        </div>
       </div>
       <div class="shop-stats">
         <span id="shopStatsText">共 0 项 · 已买 0 项</span>
@@ -795,6 +903,17 @@
       <div class="modal-actions">
         <button class="modal-btn copy" id="modalCopyBtn">📋 复制泰文</button>
         <button class="modal-btn close" onclick="closeThaiModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 购物清单图片放大弹窗 -->
+  <div class="modal-overlay hidden" id="imgModal" onclick="if(event.target===this) closeImgModal()">
+    <div class="img-modal-card">
+      <img id="imgModalFull" class="img-modal-full" src="" alt="商品参考图" />
+      <div id="imgModalCaption" class="img-modal-caption"></div>
+      <div class="modal-actions">
+        <button class="modal-btn close" onclick="closeImgModal()">关闭</button>
       </div>
     </div>
   </div>
@@ -1223,18 +1342,79 @@ ${it.food}</div>` : ""}
       `).join("");
     }
 
-    /* 购物清单逻辑 */
+    /* 购物清单逻辑（支持上传压缩照片与全屏预览） */
+    let pendingShopPhoto = "";
+
     function saveShopItems() {
-      localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(shoppingItems));
+      try {
+        localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(shoppingItems));
+        return true;
+      } catch (e) {
+        showToast("本地存储空间已满，请先清理已买项或少传图片");
+        return false;
+      }
+    }
+
+    function handleShopPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = 800;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round(h * maxSide / w);
+              w = maxSide;
+            } else {
+              w = Math.round(w * maxSide / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          pendingShopPhoto = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("shopPreviewImg").src = pendingShopPhoto;
+          document.getElementById("shopPreviewBar").classList.remove("hidden");
+          document.getElementById("shopPhotoLabel").classList.add("has-photo");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPendingPhoto() {
+      pendingShopPhoto = "";
+      const fileInput = document.getElementById("shopPhotoInput");
+      if (fileInput) fileInput.value = "";
+      document.getElementById("shopPreviewBar").classList.add("hidden");
+      document.getElementById("shopPreviewImg").src = "";
+      document.getElementById("shopPhotoLabel").classList.remove("has-photo");
     }
 
     function addShopItem() {
       const input = document.getElementById("shopInput");
       const text = input.value.trim();
-      if (!text) return;
-      shoppingItems.unshift({ id: Date.now(), text, done: false });
+      if (!text && !pendingShopPhoto) return;
+      const newItem = {
+        id: Date.now(),
+        text: text || "商品照片",
+        photo: pendingShopPhoto || "",
+        done: false
+      };
+      shoppingItems.unshift(newItem);
+      if (!saveShopItems()) {
+        shoppingItems.shift();
+        return;
+      }
       input.value = "";
-      saveShopItems();
+      clearPendingPhoto();
       renderShopping();
       showToast("已加入购物清单");
     }
@@ -1264,23 +1444,44 @@ ${it.food}</div>` : ""}
       }
     }
 
+    function openImgModal(id) {
+      const it = shoppingItems.find(x => x.id === id);
+      if (!it || !it.photo) return;
+      document.getElementById("imgModalFull").src = it.photo;
+      document.getElementById("imgModalCaption").textContent = it.text || "";
+      document.getElementById("imgModal").classList.remove("hidden");
+    }
+
+    function closeImgModal() {
+      document.getElementById("imgModal").classList.add("hidden");
+    }
+
     function renderShopping() {
       const list = document.getElementById("shopList");
       const doneCount = shoppingItems.filter(x => x.done).length;
       document.getElementById("shopStatsText").textContent = `共 ${shoppingItems.length} 项 · 已买 ${doneCount} 项`;
       if (shoppingItems.length === 0) {
-        list.innerHTML = `<div class="empty-tip">还没有要买的东西～<br/>在上方输入（如：手标茶、青草膏、果干）即可记录，买完点一下画 √</div>`;
+        list.innerHTML = `<div class="empty-tip">还没有要买的东西～<br/>点击 📷 上传参考图，或输入名称（如：手标茶、青草膏）即可记录，买完点一下画 √</div>`;
         return;
       }
-      list.innerHTML = shoppingItems.map(it => `
+      list.innerHTML = shoppingItems.map(it => {
+        const safeText = (it.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const thumbHtml = it.photo
+          ? `<img src="${it.photo}" class="shop-thumb" alt="缩略图" onclick="event.stopPropagation(); openImgModal(${it.id})" />`
+          : "";
+        return `
         <div class="shop-item ${it.done ? "done" : ""}">
-          <div class="shop-item-left" onclick="toggleShopItem(${it.id})">
-            <div class="shop-checkbox">${it.done ? "✓" : ""}</div>
-            <div class="shop-text">${it.text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+          <div class="shop-item-body">
+            <div class="shop-item-left" onclick="toggleShopItem(${it.id})">
+              <div class="shop-checkbox">${it.done ? "✓" : ""}</div>
+              <div class="shop-text">${safeText}</div>
+            </div>
+            ${thumbHtml}
           </div>
           <button class="shop-del-btn" onclick="deleteShopItem(${it.id})" title="删除">×</button>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     /* 泰文全屏弹窗 */
